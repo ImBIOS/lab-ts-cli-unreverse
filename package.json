@@ -1,0 +1,44 @@
+{
+  "name": "lab-ts-cli-unreverse",
+  "version": "1.0.0",
+  "description": "Production-ready TypeScript CLI Application with comprehensive benchmarking suite",
+  "main": "dist/index.js",
+  "bin": "dist/entry.js",
+  "scripts": {
+    "clean": "rm -rf dist build || true",
+    "benchmark": "pnpm exec tsx benchmark.ts",
+    "build": "./scripts/build.sh",
+    "build:ts": "tsc",
+    "bundle": "esbuild dist/src/entry.js --bundle --platform=node --target=node18 --outfile=dist/entry.bundle.js --minify",
+    "obfuscate": "javascript-obfuscator dist/entry.bundle.js --compact true --controlFlowFlattening true --deadCodeInjection true --stringArray true --output dist/entry.obf.js",
+    "bytenode:compile": "node -e \"require('bytenode').compileFile({ filename: 'dist/entry.obf.js', output: 'dist/entry.jsc' })\"",
+    "pkg:plain": "npx @yao-pkg/pkg dist/entry.bundle.js --targets node18-linux-x64,node18-macos-x64,node18-win-x64 --output build/mycli",
+    "pkg:obf": "npx @yao-pkg/pkg dist/entry.obf.js --targets node18-linux-x64,node18-macos-x64,node18-win-x64 --output build/mycli",
+    "all:pkg": "npm run clean && npm run build:ts && npm run bundle && npm run obfuscate && npm run pkg:obf"
+  },
+  "pkg": {
+    "assets": [
+      "dist/bundle.js"
+    ],
+    "outputPath": "bin"
+  },
+  "keywords": [
+    "cli",
+    "typescript",
+    "performance",
+    "benchmark",
+    "data-processing",
+    "nodejs"
+  ],
+  "packageManager": "pnpm@10.17.0",
+  "devDependencies": {
+    "@types/node": "^24.10.1",
+    "@yao-pkg/pkg": "^6.10.1",
+    "bytenode": "^1.5.7",
+    "esbuild": "^0.27.0",
+    "javascript-obfuscator": "^4.1.1",
+    "ts-node": "^10.9.2",
+    "tsx": "^4.20.6",
+    "typescript": "^5.9.3"
+  }
+}
